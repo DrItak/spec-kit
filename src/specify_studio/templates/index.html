@@ -26,46 +26,108 @@
             <p class="text-gray-400 text-sm truncate">{{ project.path }}</p>
         </a>
         {% else %}
-        <div class="col-span-full text-center py-12 text-gray-500 border-2 border-dashed border-gray-700 rounded-xl">
-            <i class="fa-solid fa-folder-open text-4xl mb-4 opacity-50"></i>
-            <p class="text-lg">No projects found.</p>
-            <p class="text-sm">Create one to get started!</p>
+        <div class="col-span-full text-center py-12 text-gray-500 border-2 border-dashed border-gray-700 rounded-xl bg-gray-800/50">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-800 mb-4">
+                <i class="fa-solid fa-rocket text-4xl text-cyan-500 opacity-80"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Welcome to Specify Studio</h3>
+            <p class="text-gray-400 mb-6 max-w-md mx-auto">Create your first project to start building better software with Spec-Driven Development.</p>
+            <button onclick="document.getElementById('new-project-modal').classList.remove('hidden')"
+                    class="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-3 rounded-lg font-bold shadow-lg transition-all">
+                Get Started
+            </button>
         </div>
         {% endfor %}
     </div>
 </div>
 
 <!-- New Project Modal -->
-<div id="new-project-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 backdrop-blur-sm">
-    <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 w-full max-w-md p-6 transform transition-all">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-2xl font-bold text-white">Create New Project</h2>
-            <button onclick="document.getElementById('new-project-modal').classList.add('hidden')" class="text-gray-400 hover:text-white">
-                <i class="fa-solid fa-xmark"></i>
+<div id="new-project-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 backdrop-blur-sm transition-opacity">
+    <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 w-full max-w-lg p-0 transform transition-all overflow-hidden">
+        <div class="bg-gray-750 p-6 border-b border-gray-700 flex justify-between items-center bg-gray-900">
+            <h2 class="text-xl font-bold text-white">Create New Project</h2>
+            <button onclick="document.getElementById('new-project-modal').classList.add('hidden')" class="text-gray-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
-        <form action="/projects/new" method="post">
-            <div class="mb-4">
-                <label class="block text-gray-400 text-sm font-bold mb-2" for="name">Project Name</label>
-                <input class="bg-gray-900 border border-gray-600 text-white rounded w-full py-2 px-3 leading-tight focus:outline-none focus:border-cyan-500 transition-colors"
-                       id="name" name="name" type="text" placeholder="my-awesome-app" required autofocus>
-                <p class="text-xs text-gray-500 mt-1">This will create a new directory.</p>
-            </div>
+
+        <form action="/projects/new" method="post" class="p-6">
             <div class="mb-6">
-                <label class="block text-gray-400 text-sm font-bold mb-2" for="agent">AI Agent</label>
-                <select class="bg-gray-900 border border-gray-600 text-white rounded w-full py-2 px-3 leading-tight focus:outline-none focus:border-cyan-500 transition-colors"
-                        id="agent" name="agent">
-                    <option value="claude">Claude Code</option>
-                    <option value="copilot">GitHub Copilot</option>
-                    <option value="gemini">Gemini</option>
-                    <option value="cursor-agent">Cursor</option>
-                    <option value="windsurf">Windsurf</option>
-                </select>
+                <label class="block text-gray-300 text-sm font-bold mb-2 flex items-center" for="name">
+                    Project Name
+                    <i class="fa-solid fa-circle-info ml-2 text-gray-500 text-xs" title="This will create a new folder in your workspace"></i>
+                </label>
+                <input class="bg-gray-900 border border-gray-600 text-white rounded-lg w-full py-3 px-4 leading-tight focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
+                       id="name" name="name" type="text" placeholder="e.g., task-manager-app" required autofocus>
             </div>
-            <div class="flex justify-end space-x-3 pt-4 border-t border-gray-700">
+
+            <div class="mb-6">
+                <label class="block text-gray-300 text-sm font-bold mb-3">Choose your AI Assistant</label>
+                <div class="space-y-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                    <!-- Claude -->
+                    <label class="relative flex items-start p-3 rounded-lg border border-gray-700 bg-gray-900/50 cursor-pointer hover:bg-gray-700 hover:border-cyan-500 transition-all group">
+                        <div class="flex items-center h-5">
+                            <input type="radio" name="agent" value="claude" class="h-4 w-4 text-cyan-600 border-gray-600 focus:ring-cyan-500 bg-gray-800" checked>
+                        </div>
+                        <div class="ml-3">
+                            <span class="block text-white font-bold text-sm group-hover:text-cyan-400 transition-colors">Claude Code <span class="ml-2 text-[10px] bg-green-900 text-green-300 px-2 py-0.5 rounded-full uppercase tracking-wide border border-green-800">Recommended</span></span>
+                            <span class="block text-gray-400 text-xs mt-1">Anthropic's CLI. Excellent for reasoning and complex specs.</span>
+                        </div>
+                    </label>
+
+                    <!-- GitHub Copilot -->
+                    <label class="relative flex items-start p-3 rounded-lg border border-gray-700 bg-gray-900/50 cursor-pointer hover:bg-gray-700 hover:border-cyan-500 transition-all group">
+                        <div class="flex items-center h-5">
+                            <input type="radio" name="agent" value="copilot" class="h-4 w-4 text-cyan-600 border-gray-600 focus:ring-cyan-500 bg-gray-800">
+                        </div>
+                        <div class="ml-3">
+                            <span class="block text-white font-bold text-sm group-hover:text-cyan-400 transition-colors">GitHub Copilot</span>
+                            <span class="block text-gray-400 text-xs mt-1">Best if you use VS Code. Integrated experience.</span>
+                        </div>
+                    </label>
+
+                    <!-- Cursor -->
+                    <label class="relative flex items-start p-3 rounded-lg border border-gray-700 bg-gray-900/50 cursor-pointer hover:bg-gray-700 hover:border-cyan-500 transition-all group">
+                        <div class="flex items-center h-5">
+                            <input type="radio" name="agent" value="cursor-agent" class="h-4 w-4 text-cyan-600 border-gray-600 focus:ring-cyan-500 bg-gray-800">
+                        </div>
+                        <div class="ml-3">
+                            <span class="block text-white font-bold text-sm group-hover:text-cyan-400 transition-colors">Cursor</span>
+                            <span class="block text-gray-400 text-xs mt-1">For Cursor IDE users. Powerful code editing.</span>
+                        </div>
+                    </label>
+
+                    <!-- Windsurf -->
+                    <label class="relative flex items-start p-3 rounded-lg border border-gray-700 bg-gray-900/50 cursor-pointer hover:bg-gray-700 hover:border-cyan-500 transition-all group">
+                        <div class="flex items-center h-5">
+                            <input type="radio" name="agent" value="windsurf" class="h-4 w-4 text-cyan-600 border-gray-600 focus:ring-cyan-500 bg-gray-800">
+                        </div>
+                        <div class="ml-3">
+                            <span class="block text-white font-bold text-sm group-hover:text-cyan-400 transition-colors">Windsurf</span>
+                            <span class="block text-gray-400 text-xs mt-1">New IDE-based agent. Good for flow.</span>
+                        </div>
+                    </label>
+
+                     <!-- Gemini -->
+                    <label class="relative flex items-start p-3 rounded-lg border border-gray-700 bg-gray-900/50 cursor-pointer hover:bg-gray-700 hover:border-cyan-500 transition-all group">
+                        <div class="flex items-center h-5">
+                            <input type="radio" name="agent" value="gemini" class="h-4 w-4 text-cyan-600 border-gray-600 focus:ring-cyan-500 bg-gray-800">
+                        </div>
+                        <div class="ml-3">
+                            <span class="block text-white font-bold text-sm group-hover:text-cyan-400 transition-colors">Gemini</span>
+                            <span class="block text-gray-400 text-xs mt-1">Google's multimodal model.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-6 border-t border-gray-700 mt-2">
                 <button type="button" onclick="document.getElementById('new-project-modal').classList.add('hidden')"
-                        class="text-gray-400 hover:text-white px-4 py-2">Cancel</button>
-                <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded font-bold shadow-lg hover:shadow-cyan-500/50 transition-all">Create Project</button>
+                        class="text-gray-400 hover:text-white px-4 py-2 transition-colors">Cancel</button>
+                <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg hover:shadow-cyan-500/50 transition-all flex items-center">
+                    <span>Create Project</span>
+                    <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                </button>
             </div>
         </form>
     </div>

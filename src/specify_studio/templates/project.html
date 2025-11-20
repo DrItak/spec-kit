@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="flex flex-col h-full" x-data="{ tab: 'spec' }">
+<div class="flex flex-col h-full" x-data="{ tab: 'spec', showPromptBuilder: false }">
     <!-- Header -->
     <div class="bg-gray-800 border-b border-gray-700 p-4 flex justify-between items-center shadow-md z-20">
         <h1 class="text-xl font-bold text-white flex items-center">
@@ -22,16 +22,46 @@
         </h1>
 
         <div class="flex space-x-2">
-            <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600" onclick="copyPrompt('specify')">
+            <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600 flex items-center"
+                    @click="showPromptBuilder = true">
                 <i class="fa-solid fa-wand-magic-sparkles mr-1 text-yellow-400"></i> Specify
             </button>
-            <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600" onclick="copyPrompt('plan')">
+            <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600 flex items-center" onclick="copyPrompt('plan')">
                 <i class="fa-solid fa-compass-drafting mr-1 text-blue-400"></i> Plan
             </button>
-             <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600" onclick="copyPrompt('implement')">
+             <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600 flex items-center" onclick="copyPrompt('implement')">
                 <i class="fa-solid fa-terminal mr-1 text-green-400"></i> Implement
             </button>
         </div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="bg-gray-800 border-b border-gray-700 px-8 py-4">
+        <div class="flex items-center justify-center max-w-3xl mx-auto">
+            <!-- Step 1 -->
+            <div class="flex flex-col items-center relative z-10">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 {{ 'bg-cyan-600 border-cyan-600 text-white' if current_step >= 1 else 'bg-gray-800 border-gray-600 text-gray-500' }}">1</div>
+                <div class="text-xs font-bold mt-2 {{ 'text-cyan-400' if current_step >= 1 else 'text-gray-500' }}">Specify</div>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 {{ 'bg-cyan-600' if current_step >= 2 else 'bg-gray-700' }}"></div>
+            <!-- Step 2 -->
+            <div class="flex flex-col items-center relative z-10">
+                 <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 {{ 'bg-cyan-600 border-cyan-600 text-white' if current_step >= 2 else 'bg-gray-800 border-gray-600 text-gray-500' }}">2</div>
+                 <div class="text-xs font-bold mt-2 {{ 'text-cyan-400' if current_step >= 2 else 'text-gray-500' }}">Plan</div>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 {{ 'bg-cyan-600' if current_step >= 3 else 'bg-gray-700' }}"></div>
+            <!-- Step 3 -->
+            <div class="flex flex-col items-center relative z-10">
+                 <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 {{ 'bg-cyan-600 border-cyan-600 text-white' if current_step >= 3 else 'bg-gray-800 border-gray-600 text-gray-500' }}">3</div>
+                 <div class="text-xs font-bold mt-2 {{ 'text-cyan-400' if current_step >= 3 else 'text-gray-500' }}">Implement</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex border-b border-gray-700 bg-gray-800">
+        <button @click="tab = 'spec'" :class="{ 'border-cyan-400 text-cyan-400': tab === 'spec', 'border-transparent text-gray-400 hover:text-white': tab !== 'spec' }" class="px-6 py-3 border-b-2 font-medium focus:outline-none transition-colors">Specification</button>
+        <button @click="tab = 'plan'" :class="{ 'border-cyan-400 text-cyan-400': tab === 'plan', 'border-transparent text-gray-400 hover:text-white': tab !== 'plan' }" class="px-6 py-3 border-b-2 font-medium focus:outline-none transition-colors">Tasks</button>
     </div>
 
     <!-- Content Area -->
@@ -40,9 +70,10 @@
         <div class="flex-1 overflow-y-auto bg-gray-900 p-8 relative">
             <div class="max-w-5xl mx-auto">
 
-                <!-- Spec View -->
-                <div class="mb-12">
-                     <div class="flex items-center mb-6">
+                <!-- Spec Tab -->
+                <div x-show="tab === 'spec'" x-transition.opacity>
+                    {% if spec_content %}
+                    <div class="flex items-center mb-6">
                         <div class="bg-cyan-900/30 p-2 rounded-lg mr-3">
                             <i class="fa-solid fa-file-lines text-2xl text-cyan-400"></i>
                         </div>
@@ -53,26 +84,26 @@
                     </div>
 
                     <div class="bg-gray-800 rounded-xl border border-gray-700 p-8 shadow-lg relative overflow-hidden">
-                        {% if spec_content %}
-                            <div class="prose prose-invert max-w-none prose-headings:text-cyan-100 prose-a:text-cyan-400">
-                                {{ spec_content.html | safe }}
-                            </div>
-                        {% else %}
-                            <div class="text-center py-16 text-gray-500 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-700">
-                                <i class="fa-solid fa-file-circle-plus text-5xl mb-4 text-gray-600"></i>
-                                <h3 class="text-xl font-medium text-gray-300 mb-2">No Specification Yet</h3>
-                                <p class="mb-6 max-w-md mx-auto">To get started, copy the command below and paste it into your AI Agent.</p>
-                                <div class="bg-black rounded p-3 font-mono text-sm inline-block text-left border border-gray-700">
-                                    <span class="text-green-400">$</span> /speckit.specify I want to build a...
-                                </div>
-                            </div>
-                        {% endif %}
+                        <div class="prose prose-invert max-w-none prose-headings:text-cyan-100 prose-a:text-cyan-400">
+                            {{ spec_content.html | safe }}
+                        </div>
                     </div>
+                    {% else %}
+                    <!-- Empty State -->
+                    <div class="text-center py-16 text-gray-500 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-700">
+                        <i class="fa-solid fa-wand-magic-sparkles text-5xl mb-4 text-gray-600"></i>
+                        <h3 class="text-xl font-medium text-gray-300 mb-2">Let's Specify Your App</h3>
+                        <p class="mb-6 max-w-md mx-auto">Use the prompt builder to tell your AI agent what you want to build.</p>
+                        <button @click="showPromptBuilder = true" class="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg transition-all">
+                            Build Specification Prompt
+                        </button>
+                    </div>
+                    {% endif %}
                 </div>
 
-                <!-- Task View (if exists) -->
-                {% if tasks %}
-                <div class="mb-12 border-t border-gray-800 pt-12">
+                <!-- Tasks Tab -->
+                <div x-show="tab === 'plan'" x-transition.opacity style="display: none;">
+                    {% if tasks %}
                     <div class="flex items-center mb-6">
                         <div class="bg-green-900/30 p-2 rounded-lg mr-3">
                             <i class="fa-solid fa-list-check text-2xl text-green-400"></i>
@@ -112,9 +143,61 @@
                         </div>
                         {% endfor %}
                     </div>
+                    {% else %}
+                    <div class="text-center py-16 text-gray-500 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-700">
+                         <i class="fa-solid fa-compass-drafting text-5xl mb-4 text-gray-600"></i>
+                        <h3 class="text-xl font-medium text-gray-300 mb-2">No Plan Yet</h3>
+                        <p class="mb-6 max-w-md mx-auto">Once you have a specification, run the plan command to break it down.</p>
+                        <button onclick="copyPrompt('plan')" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-bold transition-all">
+                            Copy /speckit.plan
+                        </button>
+                    </div>
+                    {% endif %}
                 </div>
-                {% endif %}
 
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Builder Modal -->
+    <div x-show="showPromptBuilder" style="display: none;" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 backdrop-blur-sm"
+         x-data="{ feature: '', users: '', get generatedPrompt() { return '/speckit.specify Build ' + this.feature + (this.users ? ' for ' + this.users : ''); } }">
+        <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 w-full max-w-2xl transform transition-all flex flex-col max-h-[90vh]">
+            <div class="bg-gray-750 p-6 border-b border-gray-700 flex justify-between items-center bg-gray-900">
+                <h2 class="text-xl font-bold text-white flex items-center"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-yellow-400"></i> Build Specification Prompt</h2>
+                <button @click="showPromptBuilder = false" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto">
+                <p class="text-gray-400 mb-6">Answer these questions to generate a high-quality prompt for your AI agent.</p>
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-gray-300 text-sm font-bold mb-2">What are you building?</label>
+                        <textarea x-model="feature" class="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-white h-24 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors" placeholder="e.g. A task management app where users can organize tasks into Kanban boards..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 text-sm font-bold mb-2">Who is it for?</label>
+                        <input x-model="users" type="text" class="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-white focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors" placeholder="e.g. Remote software teams">
+                    </div>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="mt-8 bg-black rounded-lg border border-gray-700 p-4 relative group">
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button @click="navigator.clipboard.writeText(generatedPrompt); alert('Copied!')" class="bg-gray-700 hover:bg-gray-600 text-white text-xs px-2 py-1 rounded">Copy</button>
+                    </div>
+                    <div class="font-mono text-sm text-green-400 break-words whitespace-pre-wrap" x-text="generatedPrompt"></div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-700 bg-gray-900 flex justify-end">
+                 <button @click="navigator.clipboard.writeText(generatedPrompt); showPromptBuilder = false"
+                         class="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg flex items-center transition-colors">
+                    <i class="fa-regular fa-copy mr-2"></i> Copy to Clipboard
+                </button>
             </div>
         </div>
     </div>

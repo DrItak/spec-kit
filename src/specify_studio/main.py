@@ -54,12 +54,20 @@ async def project_detail(request: Request, name: str):
     active_spec = specs[-1] if specs else None
     spec_content = None
     tasks_content = None
+    current_step = 0
 
     if active_spec:
+        current_step = 1
         spec_file = specs_dir / active_spec / "spec.md"
         spec_content = md_parser.parse_file(spec_file)
 
+        plan_file = specs_dir / active_spec / "plan.md"
+        if plan_file.exists():
+            current_step = 2
+
         tasks_file = specs_dir / active_spec / "tasks.md"
+        if tasks_file.exists():
+            current_step = 3
         tasks_content = md_parser.parse_tasks(tasks_file)
 
     return templates.TemplateResponse("project.html", {
@@ -68,7 +76,8 @@ async def project_detail(request: Request, name: str):
         "specs": specs,
         "active_spec": active_spec,
         "spec_content": spec_content,
-        "tasks": tasks_content
+        "tasks": tasks_content,
+        "current_step": current_step
     })
 
 def start():
