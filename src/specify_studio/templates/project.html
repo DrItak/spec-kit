@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block sidebar_nav %}
+<div class="mt-6 px-4 border-t border-gray-700 pt-4">
+    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Active Project</div>
+    <div class="text-cyan-400 font-bold truncate flex items-center">
+        <i class="fa-solid fa-cube mr-2 text-sm"></i> {{ project.name }}
+    </div>
+    <div class="text-xs text-gray-500 truncate mt-1 pl-6">
+        <i class="fa-solid fa-code-branch mr-1"></i> {{ active_spec or 'No specs' }}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col h-full" x-data="{ tab: 'spec' }">
+    <!-- Header -->
+    <div class="bg-gray-800 border-b border-gray-700 p-4 flex justify-between items-center shadow-md z-20">
+        <h1 class="text-xl font-bold text-white flex items-center">
+            <span class="text-gray-400 font-normal mr-2">Projects /</span>
+            {{ project.name }}
+        </h1>
+
+        <div class="flex space-x-2">
+            <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600" onclick="copyPrompt('specify')">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1 text-yellow-400"></i> Specify
+            </button>
+            <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600" onclick="copyPrompt('plan')">
+                <i class="fa-solid fa-compass-drafting mr-1 text-blue-400"></i> Plan
+            </button>
+             <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 text-sm transition-colors border border-gray-600" onclick="copyPrompt('implement')">
+                <i class="fa-solid fa-terminal mr-1 text-green-400"></i> Implement
+            </button>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="flex-1 overflow-hidden flex">
+        <!-- Main View -->
+        <div class="flex-1 overflow-y-auto bg-gray-900 p-8 relative">
+            <div class="max-w-5xl mx-auto">
+
+                <!-- Spec View -->
+                <div class="mb-12">
+                     <div class="flex items-center mb-6">
+                        <div class="bg-cyan-900/30 p-2 rounded-lg mr-3">
+                            <i class="fa-solid fa-file-lines text-2xl text-cyan-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Specification</h2>
+                            <p class="text-gray-400 text-sm">Defined in <code>spec.md</code></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-xl border border-gray-700 p-8 shadow-lg relative overflow-hidden">
+                        {% if spec_content %}
+                            <div class="prose prose-invert max-w-none prose-headings:text-cyan-100 prose-a:text-cyan-400">
+                                {{ spec_content.html | safe }}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-16 text-gray-500 bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-700">
+                                <i class="fa-solid fa-file-circle-plus text-5xl mb-4 text-gray-600"></i>
+                                <h3 class="text-xl font-medium text-gray-300 mb-2">No Specification Yet</h3>
+                                <p class="mb-6 max-w-md mx-auto">To get started, copy the command below and paste it into your AI Agent.</p>
+                                <div class="bg-black rounded p-3 font-mono text-sm inline-block text-left border border-gray-700">
+                                    <span class="text-green-400">$</span> /speckit.specify I want to build a...
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Task View (if exists) -->
+                {% if tasks %}
+                <div class="mb-12 border-t border-gray-800 pt-12">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-green-900/30 p-2 rounded-lg mr-3">
+                            <i class="fa-solid fa-list-check text-2xl text-green-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Implementation Plan</h2>
+                            <p class="text-gray-400 text-sm">Generated from <code>tasks.md</code></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {% for section in tasks %}
+                        <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden shadow-lg">
+                            <div class="bg-gray-750 px-4 py-3 border-b border-gray-700 flex justify-between items-center bg-gray-700/50">
+                                <h3 class="font-bold text-gray-200">{{ section.title }}</h3>
+                                <span class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded-full">{{ section.tasks|length }} tasks</span>
+                            </div>
+                            <div class="p-2 max-h-96 overflow-y-auto">
+                                {% for task in section.tasks %}
+                                <div class="flex items-start p-2 hover:bg-gray-700/50 rounded transition-colors group">
+                                    <div class="mt-1 mr-3 flex-shrink-0">
+                                        {% if task.done %}
+                                        <i class="fa-solid fa-circle-check text-green-500 text-lg"></i>
+                                        {% else %}
+                                        <i class="fa-regular fa-circle text-gray-600 group-hover:text-gray-400 text-lg"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm {{ 'text-gray-500 line-through' if task.done else 'text-gray-200' }}">{{ task.text }}</p>
+                                        {% if task.parallel %}
+                                        <span class="inline-block mt-1 text-[10px] uppercase tracking-wider font-bold text-blue-400 border border-blue-900 bg-blue-900/20 px-1 rounded">Parallel</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyPrompt(type) {
+    let text = "";
+    if (type === 'specify') {
+        text = "/speckit.specify [Describe your feature here]";
+    } else if (type === 'plan') {
+        text = "/speckit.plan";
+    } else if (type === 'implement') {
+        text = "/speckit.implement";
+    }
+    navigator.clipboard.writeText(text).then(() => {
+        // Simple toast notification could go here
+        const btn = event.currentTarget;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Copied';
+        btn.classList.add('text-green-400', 'border-green-500');
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('text-green-400', 'border-green-500');
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}
